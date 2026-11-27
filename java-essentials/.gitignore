@@ -1,0 +1,9 @@
+# Gradle and Java build output
+.gradle/
+**/build/
+*.class
+out/
+
+# IntelliJ IDEA project files
+.idea/
+*.iml

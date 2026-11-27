@@ -25,7 +25,13 @@ From `java-essentials`, run the examples below. On Windows PowerShell use
 sh gradlew test
 sh gradlew :module-01-fundamentals:runExample -PmainClass=lab.essentials.fundamentals.HelloWorld
 sh gradlew :module-01-fundamentals:runExample -PmainClass=CompactHello
+sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.ArithmeticOperators
 sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.ControlFlow
+sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.CastingExamples
+sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.ConditionalsAndOperators
+sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.BitwiseOperators
+sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.Loops
+sh gradlew :module-02-syntax:runExample -PmainClass=lab.essentials.syntax.Strings
 sh gradlew :module-03-objects:runExample -PmainClass=lab.essentials.objects.TriangleExamples
 sh gradlew :module-04-memory-collections:runExample -PmainClass=lab.essentials.memory.CollectionExamples
 sh gradlew :module-05-date-time:runExample -PmainClass=lab.essentials.datetime.DateTimeExamples
@@ -47,9 +53,10 @@ unnamed package: it demonstrates Java 25 compact source files. Run
    specifications on it, and Java ME targets constrained devices.
 2. **Syntax and control flow** (`module-02-syntax`): primitives, casts,
    arithmetic, Math, conditionals, switch expressions, loops, strings,
-   StringBuilder, formatted output and Scanner. Inspect loop state in a
-   debugger or trace the iterations on paper. Expand the exercises with scope,
-   initialization, naming conventions and more bitwise operations.
+   StringBuilder, formatted output, Scanner and bitwise operators. The
+   [Module 2 guide](module-02-syntax/README.md) explains variable declarations,
+   primitive ranges and defaults, naming rules, and the JVM stack/heap mental
+   model. Inspect loop state in a debugger or trace iterations on paper.
 3. **Objects and classes** (`module-03-objects`): procedural and object-based
    triangles, a record, and an encapsulated account with overloaded
    constructors, validation and static members. Expand with access modifiers

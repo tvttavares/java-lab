@@ -8,3 +8,13 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+
+# Gradle and Java build output
+.gradle/
+**/build/
+*.class
+out/
+
+# IntelliJ IDEA project files
+.idea/
+*.iml
