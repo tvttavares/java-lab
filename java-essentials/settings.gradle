@@ -1,0 +1,7 @@
+rootProject.name = 'java-essentials'
+
+include 'module-01-fundamentals'
+include 'module-02-syntax'
+include 'module-03-objects'
+include 'module-04-memory-collections'
+include 'module-05-date-time'

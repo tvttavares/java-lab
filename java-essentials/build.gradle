@@ -1,0 +1,30 @@
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    dependencies {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+
+    tasks.register('runExample', JavaExec) {
+        group = 'application'
+        description = 'Runs the class specified by -PmainClass.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = providers.gradleProperty('mainClass')
+        standardInput = System.in
+    }
+}
