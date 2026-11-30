@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580" role="img" aria-labelledby="title description">
+  <title id="title">Conceptual object fields and garbage-collection reachability</title>
+  <desc id="description">A live local owner reference points to an Owner object on the heap. The object has a primitive id field and a profile reference field that points to a Profile object. A local temporary reference points to a Note object. When that temporary reference leaves scope, the Note is unreachable and eligible for garbage collection, but not immediately deallocated.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font: 700 24px sans-serif; fill: #0f172a; }
+      .label { font: 700 17px sans-serif; fill: #0f172a; }
+      .text { font: 15px sans-serif; fill: #1e293b; }
+      .note { font: 14px sans-serif; fill: #334155; }
+      .stack { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; rx: 10; }
+      .heap { fill: #f0fdf4; stroke: #16a34a; stroke-width: 2; rx: 10; }
+      .object { fill: #fff; stroke: #059669; stroke-width: 2; rx: 8; }
+      .eligible { fill: #fff7ed; stroke: #ea580c; stroke-width: 2; stroke-dasharray: 7 5; rx: 8; }
+      .arrow { stroke: #334155; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .dead { stroke: #ea580c; stroke-width: 2; stroke-dasharray: 7 5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="580" fill="#fff"/>
+  <text x="40" y="46" class="title">Object fields are references too; reachability controls GC eligibility</text>
+
+  <rect x="42" y="95" width="268" height="306" class="stack"/>
+  <text x="67" y="130" class="label">Live stack frame</text>
+  <rect x="68" y="157" width="218" height="65" class="object"/>
+  <text x="88" y="185" class="label">owner reference</text>
+  <text x="88" y="207" class="text">still in scope</text>
+  <rect x="68" y="248" width="218" height="65" class="object"/>
+  <text x="88" y="276" class="label">temporary reference</text>
+  <text x="88" y="298" class="text">leaves scope later</text>
+
+  <rect x="375" y="95" width="580" height="306" class="heap"/>
+  <text x="402" y="130" class="label">Heap (conceptual objects)</text>
+  <rect x="410" y="166" width="225" height="113" class="object"/>
+  <text x="432" y="198" class="label">Owner object</text>
+  <text x="432" y="227" class="text">id = 42 (primitive)</text>
+  <text x="432" y="254" class="text">profile = reference</text>
+
+  <rect x="720" y="166" width="195" height="88" class="object"/>
+  <text x="744" y="200" class="label">Profile object</text>
+  <text x="744" y="229" class="text">name = "Ada"</text>
+
+  <rect x="720" y="300" width="195" height="70" class="eligible"/>
+  <text x="744" y="330" class="label">Note object</text>
+  <text x="744" y="354" class="text">eligible after scope</text>
+
+  <path d="M286 190 C330 190 365 195 407 208" class="arrow"/>
+  <path d="M635 224 C670 224 682 211 717 211" class="arrow"/>
+  <path d="M286 280 C490 286 575 319 717 333" class="dead"/>
+  <path d="M738 285 L765 312 M765 285 L738 312" stroke="#ea580c" stroke-width="4"/>
+
+  <rect x="42" y="435" width="913" height="100" fill="#f8fafc" stroke="#cbd5e1" rx="9"/>
+  <text x="67" y="470" class="label">When the temporary reference leaves scope</text>
+  <text x="67" y="498" class="text">The Note becomes eligible only if no other live reference can reach it. Eligibility does not mean</text>
+  <text x="67" y="520" class="text">the object is freed immediately. JVM storage and collection timing are implementation-dependent.</text>
+</svg>

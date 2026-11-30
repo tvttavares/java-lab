@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="title description">
+  <title id="title">Conceptual Java stack frames and heap during a method call</title>
+  <desc id="description">A caller frame has a primitive local count and a reference named counter. A callee frame has copied values number and counter. Both counter references point to one Counter object on the heap. Reassigning the callee reference points it to a new object without changing the caller reference.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font: 700 24px sans-serif; fill: #0f172a; }
+      .label { font: 700 17px sans-serif; fill: #0f172a; }
+      .text { font: 15px sans-serif; fill: #1e293b; }
+      .note { font: 14px sans-serif; fill: #334155; }
+      .frame { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; rx: 10; }
+      .object { fill: #ecfdf5; stroke: #059669; stroke-width: 2; rx: 10; }
+      .slot { fill: #fff; stroke: #94a3b8; stroke-width: 1.4; rx: 5; }
+      .arrow { stroke: #334155; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .copy { stroke: #7c3aed; stroke-dasharray: 7 6; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1000" height="610" fill="#fff"/>
+  <text x="40" y="46" class="title">A reference value is copied into the called method</text>
+
+  <rect x="45" y="92" width="325" height="290" class="frame"/>
+  <text x="68" y="124" class="label">Thread stack (conceptual)</text>
+  <rect x="70" y="148" width="270" height="91" class="slot"/>
+  <text x="88" y="176" class="label">Caller frame: main</text>
+  <text x="88" y="204" class="text">count = 1 (primitive)</text>
+  <text x="88" y="227" class="text">counter = reference</text>
+  <rect x="70" y="263" width="270" height="91" class="slot"/>
+  <text x="88" y="291" class="label">Callee frame: update</text>
+  <text x="88" y="319" class="text">number = 1 (copied value)</text>
+  <text x="88" y="342" class="text">counter = copied reference</text>
+
+  <rect x="635" y="115" width="320" height="264" class="object"/>
+  <text x="660" y="149" class="label">Heap (conceptual)</text>
+  <rect x="675" y="176" width="238" height="76" class="slot"/>
+  <text x="697" y="207" class="label">Counter object A</text>
+  <text x="697" y="233" class="text">value = 1</text>
+  <rect x="675" y="275" width="238" height="76" class="slot"/>
+  <text x="697" y="306" class="label">Counter object B</text>
+  <text x="697" y="332" class="text">value = 100</text>
+
+  <path d="M340 219 C455 219 520 214 672 214" class="arrow"/>
+  <text x="435" y="204" class="note">caller reference</text>
+  <path d="M340 335 C455 335 525 237 672 237" class="copy"/>
+  <text x="423" y="320" class="note">argument copied by value</text>
+  <path d="M510 340 C550 410 635 417 694 350" class="arrow"/>
+  <text x="470" y="435" class="note">callee may reassign its local copy</text>
+
+  <rect x="45" y="472" width="910" height="95" fill="#f8fafc" stroke="#cbd5e1" rx="9"/>
+  <text x="68" y="507" class="label">What changes?</text>
+  <text x="68" y="535" class="text">Mutating Counter A is visible through both references. Reassigning the callee parameter</text>
+  <text x="68" y="557" class="text">to Counter B does not change the caller's reference. The diagram is a teaching model, not a RAM map.</text>
+</svg>
