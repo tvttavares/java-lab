@@ -7,7 +7,7 @@ static members, method overloading, access modifiers, and a simple `toString`
 override.
 
 Inheritance and polymorphism belong to Module 7. Interfaces and dependency
-injection belong to Module 9. They are intentionally not introduced here.
+injection belong to Module 10. They are intentionally not introduced here.
 
 ## Example packages
 
@@ -69,7 +69,9 @@ no return type. `Book` demonstrates:
 - An explicit no-argument constructor.
 - Constructors with one and two arguments.
 - Constructor chaining: `this(...)` calls another constructor in the same
-  class and must be the first statement.
+  class. Since Java 25, permitted statements may precede the invocation,
+  subject to restrictions on using the not-yet-initialized instance; older
+  releases require the invocation to be first.
 - A copy constructor that accepts an existing `Book`.
 
 Java supplies a default no-argument constructor only when a class declares no
