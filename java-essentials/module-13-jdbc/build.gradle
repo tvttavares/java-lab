@@ -1,0 +1,22 @@
+dependencies {
+    runtimeOnly 'com.mysql:mysql-connector-j:9.5.0'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform {
+        excludeTags 'mysql'
+    }
+}
+
+tasks.register('integrationTest', Test) {
+    group = 'verification'
+    description = 'Runs JDBC integration tests against the configured MySQL database.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'mysql'
+    }
+    // Database contents and availability are external inputs, not Gradle task outputs.
+    outputs.upToDateWhen { false }
+    shouldRunAfter tasks.named('test')
+}
