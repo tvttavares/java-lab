@@ -94,6 +94,9 @@ do not run DDL inside that unfinished transaction.
 | `exercises/04-window-functions` | Ranking, offsets, running totals, window frames |
 | `exercises/05-ctes` | Chained and recursive CTEs |
 | `exercises/06-mutations` | CRUD, savepoints, commit, rollback, temporary-table DDL |
+| `exercises/07-performance` | Indexes, EXPLAIN, EXPLAIN ANALYZE, sargability |
+| `exercises/08-schema-design` | Normalization, views, and temporary migration examples |
+| `exercises/09-security` | Prepared statements, roles, GRANT/REVOKE |
 
 These are runnable learning examples, not migrations or a benchmark suite.
 The [roadmap](#next-phases) identifies material intentionally deferred from
@@ -130,6 +133,46 @@ salary ties, repeated orders for one customer, and a category hierarchy.
 These cases make outer joins, NULL handling, ranking, and recursion observable.
 For example order 1 totals **1050.00**, and Alice's two paid orders total
 **1150.00**.
+
+## Schema design, normalization, and views
+
+`exercises/08-schema-design/01-normalization.sql` creates only a temporary,
+deliberately denormalized order export. Customer facts repeat on each line;
+product facts are mixed with order-line facts. The script contrasts that
+shape with the lab's normalized customer, product, order, and order-item
+tables. Consider the functional dependencies:
+
+```text
+customer_id -> customer_name, customer_email
+product_id  -> product_name, current_product_price
+(order_id, product_id) -> quantity, sale_unit_price
+order_id -> customer_id
+```
+
+In 1NF, represent each attribute as one value per row/column and avoid
+repeating groups. In 2NF, non-key attributes in a table with a composite key
+must depend on the whole key, not only part of it. In 3NF, non-key attributes
+should depend on the key, the whole key, and nothing but the key; avoid
+transitive facts such as storing customer email redundantly on every order
+line. These are practical design guides, not a substitute for understanding
+real business dependencies. The order-item sale price is deliberately a
+snapshot; it is not the product's current price and should not be normalized
+away.
+
+`exercises/08-schema-design/02-views-and-migrations.sql` creates repeatable
+views using `CREATE OR REPLACE VIEW`. A normal view stores a query definition;
+it does not store a precomputed result. The aggregate view summarizes customers
+and order totals, while the active-products view demonstrates a simple view.
+Aggregate and multi-table views are generally not directly updatable. MySQL has
+**no native materialized views**: a summary table maintained by a job or
+trigger is a different design that introduces refresh, staleness, and
+consistency questions.
+
+The same file adds a column and unique constraint to a temporary copy of
+`products`, illustrating DDL without altering the lab's shared schema. In a
+real project, use reviewed, versioned migrations and test them against a
+backup/staging copy. MySQL DDL may implicitly commit, so do not treat an
+`ALTER TABLE` migration as an ordinary rollback-safe transaction.
 
 ## Querying fundamentals
 
@@ -168,6 +211,61 @@ timezone conversion have different semantics. For timestamp filtering prefer
 half-open ranges (`>= start AND < next_start`) to avoid excluding time-of-day
 values. Do not assume the JVM's timezone and the database session's timezone
 are the same.
+
+## Performance and query-plan diagnosis
+
+The original query exercises covered filtering and date ranges but did **not**
+include `EXPLAIN`, `EXPLAIN ANALYZE`, profiling, or a systematic index
+comparison. `exercises/07-performance/01-indexes-and-plans.sql` fills that gap
+with a deterministic, connection-local fixture of 10,000 rows. It never
+modifies the shared seed tables or leaves a persistent index behind.
+
+Run it in one MySQL client session:
+
+```sql
+SOURCE /exercises/07-performance/01-indexes-and-plans.sql;
+```
+
+The script compares the same selective aggregate with and without a composite
+index and uses `EXPLAIN ANALYZE` to execute each query and report actual
+iterator timing/row counts. It also contrasts a date function on the indexed
+column with a half-open range, a leading-wildcard search, a leftmost-prefix
+lookup, and a covering-index aggregate. `EXPLAIN` displays an estimated plan
+without running the statement; `EXPLAIN ANALYZE` **does run it**, so only use
+the latter on reviewed, safe `SELECT` queries in this lab.
+
+Read the plan rather than expecting a particular index name or row count:
+
+- `key` / used key parts show the chosen index; `type` and `rows` in traditional
+  `EXPLAIN` are estimates, not actual work.
+- In `EXPLAIN ANALYZE`, compare estimated rows with actual rows and loops, and
+  inspect time spent in each iterator.
+- Composite B-tree indexes are ordered left-to-right. `(tenant_id, event_day,
+  amount)` can support predicates beginning with `tenant_id`; a predicate only
+  on `event_day` cannot generally use that index as a direct leftmost-prefix
+  lookup.
+- A covering index contains the values a query needs, which can avoid reading
+  base-table rows. More indexes consume space and make inserts/updates costlier.
+- Applying a function to an indexed column and using a leading wildcard often
+  prevents an ordinary B-tree range lookup. Prefer a sargable half-open date
+  range when its semantics match.
+- Even when an index is available, the optimizer may correctly choose a table
+  scan for small tables or low-selectivity predicates. `IGNORE INDEX` here is a
+  controlled comparison, not a production hint recommendation.
+
+The fixture intentionally makes plans easier to inspect; it does not model
+production-scale latency, cache state, contention, or data distribution.
+Repeat with changed selectivity and compare. A plan is evidence for one query,
+data shape, statistics state, and MySQL version—not a universal promise.
+MySQL's `EXPLAIN ANALYZE` uses tree output and is available in supported MySQL
+8.0 releases, including 8.4.
+
+An application that loads a parent and then issues a separate child query for
+each parent demonstrates the **N+1 pattern**: one query plus N additional
+queries. The joins and aggregate examples show how set-based SQL can fetch
+related data together, but this lab does not yet include a measured Java/JPA
+N+1 trace. Compare application query logs and row counts before changing a
+fetch strategy; a join can also multiply rows or transfer unnecessary data.
 
 ## Joins, sets, and subqueries
 
@@ -261,6 +359,71 @@ does not magically prevent every business-level race. The details of isolation,
 locks, lost updates, deadlocks, and concurrent sessions are deferred to a
 dedicated phase rather than simulated by a single-session script.
 
+## Prepared statements, permissions, and backups
+
+`exercises/09-security/01-prepared-statements.sql` creates a temporary user
+table and runs a SQL-shaped input against it twice. The deliberately unsafe
+query concatenates input into SQL, changing the predicate and matching all
+three demo rows. The prepared query binds the same text as a value and matches
+none. The table disappears when the session closes. This is a safe illustration
+only: application code should bind user values with prepared statements
+(JDBC `PreparedStatement`, for example), never try to sanitize SQL by hand.
+Placeholders represent values, not table names or SQL keywords; allowlist any
+dynamic SQL structure separately.
+
+`exercises/09-security/02-roles-and-grants.sql` is **admin-only** and assumes
+the default database name `sql_lab` and that the summary view has already been
+created. It creates a narrowly scoped reader role/account, grants `SELECT` on
+the summary view only, displays privileges, and demonstrates revoke/restore.
+Run it from a MySQL session connected as root, not as `sql_student`:
+
+```powershell
+docker compose exec mysql mysql -u root -p sql_lab
+```
+
+Then at the `mysql>` prompt:
+
+```sql
+SOURCE /exercises/08-schema-design/02-views-and-migrations.sql;
+SOURCE /exercises/09-security/02-roles-and-grants.sql;
+EXIT;
+```
+
+MySQL generates and prints an initial password when creating the reader; save
+it privately if needed, and do not paste it into source control, chat, shell
+history, or logs. `CREATE USER IF NOT EXISTS` does not reset an existing
+account's password. To test its limited access in a separate session:
+
+```powershell
+docker compose exec mysql mysql -u sql_lab_reader -p sql_lab
+```
+
+`SELECT * FROM v_customer_order_totals;` should work; querying `customers`
+directly should be denied. If you changed the configured database name, change
+the `sql_lab` qualifier in the grants script. This account exercise changes
+the MySQL accounts/permissions in the persistent container, so resetting only
+the Compose volume removes it.
+
+For a basic local backup and isolated restore, run from `sql-lab` in
+**PowerShell 7** (native-command redirection preserves the SQL dump bytes).
+Keep the dump outside source control; the restore target below is a separate
+empty database so it cannot overwrite the running lab:
+
+```powershell
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump --single-transaction --routines --triggers -u root "$MYSQL_DATABASE"' > $env:TEMP\sql-lab-backup.sql
+docker compose exec mysql mysql -u root -p -e "CREATE DATABASE sql_lab_restore;"
+Get-Content "$env:TEMP\sql-lab-backup.sql" -Raw | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root sql_lab_restore'
+```
+
+The dump file may contain sensitive data; it is local and is not automatically
+encrypted. Back up into an appropriately protected location and test restores
+on an empty disposable database before relying on them. Delete the temporary
+database manually after verifying the restore. This is an introductory
+single-database logical dump, not a production backup strategy: it omits
+server accounts/grants, binary logs, point-in-time recovery, and operational
+checks. Restore can overwrite or conflict with existing objects; understand the
+target before piping SQL into it.
+
 ## Stop and reset
 
 From `sql-lab`:
@@ -286,25 +449,24 @@ actually used when the volume was initialized.
 
 ## Next phases
 
-The selected first phase is intentionally not an exhaustive SQL course. A
-useful progression after these examples is:
+Performance diagnostics, basic normalization/views, and introductory SQL
+security/backup examples are now implemented. A useful next progression is:
 
-1. **Schema design:** 1NF/2NF/3NF, carefully justified denormalization,
-   additional foreign-key exercises, views, and safe schema migrations.
-   MySQL has ordinary views but no native materialized views; a maintained
-   summary table has different freshness and consistency tradeoffs.
-2. **Performance:** indexes (B-tree, composite and covering), `EXPLAIN` and
-   `EXPLAIN ANALYZE`, reading access paths and join plans, sargability,
-   cardinality, leading wildcards, N+1, and controlled slow-query logging.
-   Execution plans depend on data size, statistics, and MySQL version.
+1. **Deeper schema lifecycle:** normalization practice, reversible/forward-only
+   migration planning, foreign-key action comparisons, and summary-table
+   freshness strategies.
+2. **Deeper performance:** larger representative fixtures, join-plan
+   comparisons, statistics/cardinality, index write/storage costs, pagination,
+   and safe slow-query logging. N+1 diagnosis in a Java/JPA caller can be a
+   companion exercise.
 3. **Concurrency:** reproducible two-session experiments for isolation,
    snapshots, phantom reads, lost updates, locks, deadlocks, optimistic and
    pessimistic locking. Include explicit cleanup and timeouts.
 4. **Programmability:** stored procedures/functions, triggers, cursors versus
    set-based alternatives, and MySQL `INSERT ... ON DUPLICATE KEY UPDATE`.
-5. **Administration and safety:** least-privilege users/roles, GRANT/REVOKE,
-   prepared statements and SQL injection, backup/restore, and recovery
-   exercises in an explicitly disposable environment.
+5. **Operations and security:** backup/restore validation, recovery, privilege
+   design for more than one role, and injection exercises across API/JDBC
+   boundaries in explicitly disposable environments.
 
 Additional high-value topics: collations and case sensitivity; timezone and
 `TIMESTAMP`/`DATETIME` semantics; SQL migration/versioning; keyset pagination;
