@@ -1,8 +1,10 @@
 # Java Essentials
 
 A Gradle multi-project lab for learning Java by running and extending small,
-focused examples. The first fifteen modules are a starting point, not an exhaustive
-course: add exercises and examples as you study each topic.
+focused examples. Modules 1–15 are implemented, from language fundamentals
+through functional programming, JDBC, plain JPA/Hibernate, and Spring Boot.
+This is a growing learning repository, not an exhaustive course: examples and
+exercises can be extended as each topic is studied.
 
 For a release-by-release overview, see [Java versions since Java 8](java-versions.md).
 
@@ -95,7 +97,7 @@ other example with a `main` method. `CompactHello` is intentionally in the
 unnamed package: it demonstrates Java 25 compact source files. Run
 `lab.essentials.syntax.InputOutput` to try interactive `Scanner` input.
 
-## Study modules
+## Implemented modules
 
 1. **Fundamentals and environment** (`module-01-fundamentals`): traditional and
    compact Hello World, Java's source-to-bytecode-to-JVM flow, JDK and runtime,
@@ -172,9 +174,15 @@ unnamed package: it demonstrates Java 25 compact source files. Run
     seeded order data, and automated HTTP and persistence tests. See the
     [Module 15 guide](module-15-spring-orders/README.md).
 
-The tests are examples of expected behavior and can be extended with course
-exercises. Date/time examples use fixed inputs so results are reproducible.
+All fifteen modules are included as Gradle subprojects in `settings.gradle`.
+Each module guide documents its topic, examples, and any module-specific
+prerequisites. The tests are examples of expected behavior and can be extended
+with course exercises. Date/time examples use fixed inputs so results are
+reproducible.
 
 ## Roadmap
 
-16. MongoDB and Spring Boot; optional chess and JavaFX exercises.
+The next planned persistence topic is **MongoDB with Spring Boot**. Optional
+future practice projects include a chess application for object-oriented
+design and a JavaFX desktop application. These are ideas only; they are not
+implemented modules yet.

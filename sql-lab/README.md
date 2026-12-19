@@ -1,9 +1,10 @@
 # SQL Lab: Learning MySQL
 
 SQL Lab is an independent, hands-on lab for learning relational databases and
-MySQL. This first phase prioritizes query fundamentals, aggregation, joins,
-window functions, recursive CTEs, and an introduction to transactions. Each
-numbered script is a small lesson to read, execute, and modify.
+MySQL. Its current exercises cover query fundamentals, aggregation, joins,
+window functions, chained and recursive CTEs, transactions, indexes and query
+plans, normalization, views, prepared statements, and database privileges.
+Each numbered script is a focused lesson to read, execute, and modify.
 
 The lab uses **one MySQL 8.4 container** with a separate database, named volume,
 and host port. It does not share the databases in
@@ -66,6 +67,10 @@ SOURCE /exercises/01-querying/01-select-filter-sort.sql;
 SOURCE /exercises/02-aggregates/01-group-having.sql;
 SOURCE /exercises/04-window-functions/02-running-totals.sql;
 SOURCE /exercises/05-ctes/02-recursive-hierarchy.sql;
+SOURCE /exercises/07-performance/01-indexes-and-plans.sql;
+SOURCE /exercises/08-schema-design/01-normalization.sql;
+SOURCE /exercises/08-schema-design/02-views-and-migrations.sql;
+SOURCE /exercises/09-security/01-prepared-statements.sql;
 EXIT;
 ```
 
@@ -75,10 +80,15 @@ filesystem paths. The `exercises` directory is mounted there read-only;
 database client. Read a script before running it, compare results with the
 explanations below, then try changing a predicate or ordering in your own query.
 
-The first five folders contain read-only `SELECT` examples. The `06-mutations`
-folder deliberately changes data: the CRUD script uses a transaction and
-rolls it back; the DDL and commit/rollback scripts use connection-local
-temporary tables.
+Folders `01`–`05` contain read-only `SELECT` examples. The `06-mutations`
+exercises change data inside transactions or use connection-local temporary
+tables. The performance and prepared-statement exercises also use temporary
+tables; `EXPLAIN ANALYZE` executes the `SELECT` it describes. The views exercise
+creates or replaces persistent views in the lab database, and the admin-only
+roles exercise creates a persistent role and user. Run it only if you intend
+to practice account privileges; the reset instructions remove those changes
+by recreating the disposable volume.
+
 Run each script to completion in a fresh session. If interrupted during the
 transaction exercise, issue `ROLLBACK;` before doing anything else or disconnect;
 do not run DDL inside that unfinished transaction.
@@ -98,9 +108,9 @@ do not run DDL inside that unfinished transaction.
 | `exercises/08-schema-design` | Normalization, views, and temporary migration examples |
 | `exercises/09-security` | Prepared statements, roles, GRANT/REVOKE |
 
-These are runnable learning examples, not migrations or a benchmark suite.
-The [roadmap](#next-phases) identifies material intentionally deferred from
-this first phase.
+These are runnable learning examples, not production migrations or a
+benchmark suite. The [roadmap](#next-phases) lists additional SQL and database
+operations topics that have not yet been implemented.
 
 ## Relational terminology and dataset
 
